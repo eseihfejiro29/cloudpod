@@ -65,7 +65,7 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:600}
 .f{margin:14px 0}
 .f label{display:block;font-size:.9rem;font-weight:600;margin-bottom:6px}
 .f input,.f select{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
-.row{display:flex;gap:8px}.row input{flex:1}.row select{width:120px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:140px}.row select{width:230px;max-width:100%}
 .err{color:#dc2626;font-size:.9rem;min-height:1.2em;margin:8px 0}
 .hint{color:var(--muted);font-size:.9rem}
 .acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
@@ -75,6 +75,12 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:600}
 .bank{background:var(--hl);border:1px dashed var(--brand);border-radius:12px;padding:16px;margin:14px 0}
 .bank p{margin:4px 0}
 .ok{font-size:2.4rem}
+.dsearch{max-width:420px;margin:0 auto 20px}
+.dsearch input{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font:inherit}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.dom{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+.dom b{display:block;font-size:1.25rem;color:var(--brand)}
+.dom span{color:var(--muted);font-size:.9rem}
 
 footer{text-align:center;color:var(--muted);padding:50px 0 30px;font-size:.9rem}
 .tabs,.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 0}
@@ -102,6 +108,15 @@ footer{text-align:center;color:var(--muted);padding:50px 0 30px;font-size:.9rem}
 <div class="card"><h3>Business</h3><div class="term">Billed every 6 months</div><div class="price">₦80,000<small> /6 months</small></div><div class="eff">≈ ₦13,333 per month – discounted</div><ul><li>8 websites</li><li>50 GB NVMe SSD storage</li><li>Unlimited bandwidth</li><li>50 email accounts</li><li>Free SSL + daily backups</li><li>Free site migration</li></ul><a class="btn ghost" href="#contact">Get Business</a></div>
 <div class="card pop"><div class="badge">MOST POPULAR</div><h3>Professional</h3><div class="term">Billed yearly</div><div class="price">₦120,000<small> /year</small></div><div class="eff">≈ ₦10,000 per month – great value</div><ul><li>20 websites</li><li>100 GB NVMe SSD storage</li><li>Unlimited bandwidth</li><li>Unlimited email accounts</li><li>Free domain for the first year</li><li>Priority support</li></ul><a class="btn" href="#contact">Get Professional</a></div>
 <div class="card"><h3>Enterprise</h3><div class="term">Billed every 2 years</div><div class="price">₦210,000<small> /2 years</small></div><div class="eff">≈ ₦8,750 per month – best value</div><ul><li>Unlimited websites</li><li>250 GB NVMe SSD storage</li><li>Unlimited bandwidth</li><li>Daily backups + malware scan</li><li>Free domain for the first year</li><li>24/7 priority support</li></ul><a class="btn ghost" href="#contact">Get Enterprise</a></div>
+</section>
+
+<section id="domains">
+<h2>Register your domain name</h2>
+<p class="sub">Get the perfect web address for your business. Add a domain to any hosting plan at checkout.</p>
+<div class="dsearch"><input id="dq" placeholder="Search an extension, e.g. .com or .ng" aria-label="Search domain extensions" autocomplete="off"></div>
+<div class="dgrid" id="dgrid"></div>
+<p class="sub" id="dnone" hidden>No matching domain extension found.</p>
+<p class="sub" style="margin-top:20px">Prices are per year. Choose a hosting plan above and add your domain during checkout.</p>
 </section>
 
 <h2>Included with every plan</h2>
@@ -161,7 +176,7 @@ footer{text-align:center;color:var(--muted);padding:50px 0 30px;font-size:.9rem}
 <h3>Add your domain</h3>
 <label class="opt"><input type="radio" name="dt" value="new" checked> Register a new domain</label>
 <label class="opt"><input type="radio" name="dt" value="own"> I already have a domain</label>
-<div id="d-new" class="f"><label for="dn">Domain name</label><div class="row"><input id="dn" placeholder="yourbusiness" autocomplete="off"><select id="de"><option>.com.ng</option><option>.com</option><option>.ng</option><option>.org</option><option>.net</option></select></div></div>
+<div id="d-new" class="f"><label for="dn">Domain name</label><div class="row"><input id="dn" placeholder="yourbusiness" autocomplete="off"><select id="de"><option value=".com" data-p="33000">.com – ₦33,000/yr</option><option value=".net" data-p="28000">.net – ₦28,000/yr</option><option value=".org" data-p="36000">.org – ₦36,000/yr</option><option value=".info" data-p="49000">.info – ₦49,000/yr</option><option value=".biz" data-p="40000">.biz – ₦40,000/yr</option><option value=".xyz" data-p="40000">.xyz – ₦40,000/yr</option><option value=".online" data-p="54000">.online – ₦54,000/yr</option><option value=".site" data-p="63000">.site – ₦63,000/yr</option><option value=".website" data-p="42000">.website – ₦42,000/yr</option><option value=".store" data-p="96000">.store – ₦96,000/yr</option><option value=".co" data-p="72000">.co – ₦72,000/yr</option><option value=".tech" data-p="108000">.tech – ₦108,000/yr</option><option value=".io" data-p="135000">.io – ₦135,000/yr</option><option value=".app" data-p="49000">.app – ₦49,000/yr</option><option value=".dev" data-p="44000">.dev – ₦44,000/yr</option><option value=".global" data-p="223000">.global – ₦223,000/yr</option><option value=".finance" data-p="128000">.finance – ₦128,000/yr</option><option value=".capital" data-p="137000">.capital – ₦137,000/yr</option><option value=".agency" data-p="54000">.agency – ₦54,000/yr</option><option value=".business" data-p="43000">.business – ₦43,000/yr</option><option value=".digital" data-p="87000">.digital – ₦87,000/yr</option><option value=".cloud" data-p="47000">.cloud – ₦47,000/yr</option><option value=".africa" data-p="26000">.africa – ₦26,000/yr</option><option value=".ng" data-p="16000">.ng – ₦16,000/yr</option><option value=".com.ng" data-p="9000">.com.ng – ₦9,000/yr</option><option value=".org.ng" data-p="9000">.org.ng – ₦9,000/yr</option><option value=".net.ng" data-p="9000">.net.ng – ₦9,000/yr</option></select></div></div>
 <div id="d-own" class="f" hidden><label for="do">Your domain</label><input id="do" placeholder="yourbusiness.com" autocomplete="off"></div>
 <p class="err" id="e1"></p>
 <p class="hint">We’ll confirm your domain is available before your hosting is activated.</p>
@@ -212,6 +227,7 @@ footer{text-align:center;color:var(--muted);padding:50px 0 30px;font-size:.9rem}
 <div class="sum"><span>Type</span><b id="s-cat"></b></div>
 <div class="sum"><span>Billing</span><b id="s-term"></b></div>
 <div class="sum"><span>Domain</span><b id="s-dom">Not added yet</b></div>
+<div class="sum"><span>Domain fee (1 year)</span><b id="s-fee">₦0</b></div>
 <div class="sum t"><span>Total</span><b id="s-total"></b></div>
 </aside>
 </div>
@@ -259,7 +275,7 @@ render();
 <script>
 (function(){
 function $(i){return document.getElementById(i)}
-var home=$('home'),co=$('checkout'),plan=null,ref='',dom='';
+var home=$('home'),co=$('checkout'),plan=null,ref='',dom='',fee=0;function money(n){return '₦'+n.toLocaleString('en-US')}
 function go(){
 var on=location.hash==='#checkout'&&!!plan;
 if(location.hash==='#checkout'&&!plan){location.hash='plans'}
@@ -267,21 +283,24 @@ home.hidden=on;co.hidden=!on;
 if(on)window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',go);
+var dg=$('dgrid'),dq=$('dq'),dn=$('dnone'),dopts=[].slice.call(document.querySelectorAll('#de option')).map(function(o){return {t:o.value,p:+o.dataset.p}});
+function rd(){var q=dq.value.trim().toLowerCase().replace(/^\./,'');var l=dopts.filter(function(o){return o.t.indexOf(q)!==-1});dg.innerHTML=l.map(function(o){return '<div class="dom"><b>'+o.t+'</b><span>₦'+o.p.toLocaleString('en-US')+' /year</span></div>'}).join('');dn.hidden=l.length>0}
+dq.oninput=rd;rd();
 function show(n){
 document.querySelectorAll('.stp').forEach(function(d){d.hidden=+d.dataset.s!==n});
 document.querySelectorAll('#stepper span').forEach(function(sp,i){sp.className=i<n?'on':''});
 $('stepper').hidden=false;
-if(n===3){if(!ref)ref='CP-'+Math.floor(100000+Math.random()*900000);$('ref').textContent=ref;$('p-amt').textContent=plan.price}
+if(n===3){if(!ref)ref='CP-'+Math.floor(100000+Math.random()*900000);$('ref').textContent=ref;$('p-amt').textContent=money(plan.num+fee)}
 }
 document.addEventListener('click',function(e){
 var b=e.target.closest('#plans a.btn');if(!b)return;
 e.preventDefault();
 var c=b.closest('.card'),tab=document.querySelector('.tab.on');
-plan={name:c.querySelector('h3').textContent,cat:tab?tab.textContent:'Shared Hosting',term:c.querySelector('.term').textContent,price:c.querySelector('.price').textContent.replace(/\s+/g,' ').trim()};
-dom='';ref='';
+plan={name:c.querySelector('h3').textContent,cat:tab?tab.textContent:'Shared Hosting',term:c.querySelector('.term').textContent,price:c.querySelector('.price').textContent.replace(/\s+/g,' ').trim(),num:+c.querySelector('.price').textContent.match(/₦([\d,]+)/)[1].replace(/,/g,'')};
+dom='';ref='';fee=0;
 ['dn','do','cn','ce','cp'].forEach(function(i){$(i).value=''});
 $('e1').textContent='';$('e2').textContent='';
-$('s-plan').textContent=plan.name;$('s-cat').textContent=plan.cat;$('s-term').textContent=plan.term;$('s-total').textContent=plan.price;$('s-dom').textContent='Not added yet';
+$('s-plan').textContent=plan.name;$('s-cat').textContent=plan.cat;$('s-term').textContent=plan.term;$('s-total').textContent=money(plan.num);$('s-fee').textContent='₦0';$('s-dom').textContent='Not added yet';
 show(1);
 if(location.hash==='#checkout')go();else location.hash='checkout';
 });
@@ -291,12 +310,12 @@ var t=document.querySelector('input[name=dt]:checked').value,v;
 if(t==='new'){
 v=$('dn').value.trim().toLowerCase();
 if(!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(v)){$('e1').textContent='Enter a domain name using letters, numbers or hyphens only.';return}
-v+=$('de').value;
+v+=$('de').value;fee=+$('de').selectedOptions[0].dataset.p;
 }else{
-v=$('do').value.trim().toLowerCase();
+fee=0;v=$('do').value.trim().toLowerCase();
 if(!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(v)){$('e1').textContent='Enter a valid domain, for example yourbusiness.com.';return}
 }
-dom=v;$('e1').textContent='';$('s-dom').textContent=dom;show(2);
+dom=v;$('e1').textContent='';$('s-dom').textContent=dom;$('s-fee').textContent=money(fee);$('s-total').textContent=money(plan.num+fee);show(2);
 };
 $('b2').onclick=function(){show(1)};
 $('n2').onclick=function(){
