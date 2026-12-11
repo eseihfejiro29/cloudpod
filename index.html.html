@@ -102,6 +102,11 @@ nav{flex-wrap:wrap;gap:10px}.nr{flex-wrap:wrap;gap:8px}
 .pr{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:.92rem}
 .pr:first-child{border-top:0}
 .pr b{word-break:break-all;text-align:right}
+.cpbox{background:var(--hl);border:1px solid var(--brand);border-radius:12px;padding:16px;margin-top:14px}
+.cpbox h4{margin:0 0 8px;font-size:1.05rem}
+.cph{font-weight:700;margin:12px 0 2px;color:var(--brand)}
+.cpbox .f{margin:10px 0}
+.btn.sm{padding:6px 12px;font-size:.85rem}
 
 footer{text-align:center;color:var(--muted);padding:50px 0 30px;font-size:.9rem}
 .tabs,.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 0}
@@ -355,7 +360,7 @@ function rs(){var a=new Uint8Array(16);crypto.getRandomValues(a);return hex(a)}
 function hp(pw,salt){var en=new TextEncoder();return crypto.subtle.importKey('raw',en.encode(pw),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:en.encode(salt),iterations:100000,hash:'SHA-256'},k,256)}).then(hex)}
 function user(){var e=ld('cp_session',null);if(!e)return null;return ld('cp_users',[]).filter(function(u){return u.email===e})[0]||null}
 function renderAuth(){var u=user();$('auth').innerHTML=u?'<a class="btn ghost" href="#account">\ud83d\udc64 '+esc(u.name.split(' ')[0])+'</a><button class="btn ghost" id="lo">Log out</button>':'<a class="btn ghost" href="#login">Log in</a><a class="btn" href="#signup">Sign up</a>'}
-function saveOrder(){var u=user();if(!u)return;var os=ld('cp_orders',[]);os.push({ref:ref,email:u.email,name:u.name,plan:plan.name,term:plan.term.replace('Billed ',''),domain:dom,total:plan.num+fee,status:'Pending payment',file:'',date:new Date().toLocaleString('en-GB')});sv('cp_orders',os)}
+function saveOrder(){var u=user();if(!u)return;var os=ld('cp_orders',[]);os.push({ref:ref,email:u.email,name:u.name,plan:plan.name,term:plan.term.replace('Billed ',''),domain:dom,host:plan.num,fee:fee,total:plan.num+fee,status:'Pending payment',file:'',date:new Date().toLocaleString('en-GB')});sv('cp_orders',os)}
 function upd(r,p){var os=ld('cp_orders',[]);os.forEach(function(o){if(o.ref===r){for(var k in p)o[k]=p[k]}});sv('cp_orders',os)}
 function listOrders(c,adm){
 var os=ld('cp_orders',[]),u=user();
@@ -376,12 +381,23 @@ $('stats').innerHTML=[['Total orders',os.length],['Awaiting payment',cnt('Pendin
 $('prof').innerHTML=[['Name',u.name],['Email',u.email],['Phone',u.phone],['Member since',u.joined||'']].filter(function(r){return r[1]}).map(function(r){return '<div class="pr"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>'}).join('')+'<div class="pr"><span>Total ordered</span><b>'+money(tot)+'</b></div>';
 $('orders').innerHTML=os.length?os.map(function(o){
 var k=o.status==='Payment confirmed'?3:o.status==='Awaiting validation'?2:1;
-return '<div class="ocard"><div class="ohead"><div><b>'+esc(o.plan)+'</b> \u00b7 '+esc(o.term)+'<br><span class="hint">Domain: '+esc(o.domain)+'<br>Ref '+esc(o.ref)+' \u00b7 '+esc(o.date)+'</span></div><div style="text-align:right"><b>'+money(o.total)+'</b><br><span class="st'+(k===3?' ok':'')+'">'+esc(o.status)+'</span></div></div><div class="track"><span class="on">Order placed</span><span class="'+(k>=2?'on':'')+'">Proof submitted</span><span class="'+(k>=3?'on':'')+'">Payment confirmed</span></div>'+(k===1?'<div class="acts"><button class="btn" data-up="'+esc(o.ref)+'">Upload proof of payment</button></div>':'')+(o.file?'<p class="hint" style="margin:10px 0 0">Proof: '+esc(o.file)+'</p>':'')+(k===2?'<p class="hint" style="margin:6px 0 0">Kindly hold on for admin to validate your payment.</p>':'')+'</div>'}).join(''):'<div style="text-align:center;padding:30px 0"><p class="hint">You have no orders yet.</p><a class="btn" href="#plans">Browse hosting plans</a></div>';
+return '<div class="ocard"><div class="ohead"><div><b>'+esc(o.plan)+'</b> \u00b7 '+esc(o.term)+'<br><span class="hint">Domain: '+esc(o.domain)+'<br>Ref '+esc(o.ref)+' \u00b7 '+esc(o.date)+'</span></div><div style="text-align:right"><b>'+money(o.total)+'</b><br><span class="st'+(k===3?' ok':'')+'">'+esc(o.status)+'</span></div></div><div class="track"><span class="on">Order placed</span><span class="'+(k>=2?'on':'')+'">Proof submitted</span><span class="'+(k>=3?'on':'')+'">Payment confirmed</span></div>'+cpView(o)+(k===1?'<div class="acts"><button class="btn" data-up="'+esc(o.ref)+'">Upload proof of payment</button></div>':'')+(o.file?'<p class="hint" style="margin:10px 0 0">Proof: '+esc(o.file)+'</p>':'')+(k===2?'<p class="hint" style="margin:6px 0 0">Kindly hold on for admin to validate your payment.</p>':'')+'</div>'}).join(''):'<div style="text-align:center;padding:30px 0"><p class="hint">You have no orders yet.</p><a class="btn" href="#plans">Browse hosting plans</a></div>';
 }
-var af='all',arm='';
+var af='all',arm='',cpOpen='';
+function fd(d){var n=d.getDate(),x=(n%10===1&&n!==11)?'st':(n%10===2&&n!==12)?'nd':(n%10===3&&n!==13)?'rd':'th';return d.toLocaleDateString('en-US',{weekday:'long'})+', '+d.toLocaleDateString('en-US',{month:'long'})+' '+n+x+', '+d.getFullYear()}
+function row(r){return '<div class="pr"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>'}
+function cpText(o){var c=o.cp;return 'New Account Information\nHosting Package: '+c.pkg+'\nDomain: '+c.dom+'\nFirst Payment Amount: '+c.first+'\nRecurring Amount: '+c.rec+'\nBilling Cycle: '+c.cyc+'\nNext Due Date: '+c.due+'\nLogin Details\nUsername: '+c.user+'\nPassword: '+c.pass+'\nControl Panel URL: '+c.url+(c.alt?'\n'+c.alt:'')}
+function cpView(o){var c=o.cp;if(!c)return '';
+var u=/^https?:\/\//i.test(c.url)?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.url)+'</a>':esc(c.url);
+return '<div class="cpbox"><h4>\ud83c\udf89 Your hosting account is ready</h4><div class="cph">New Account Information</div>'+[['Hosting package',c.pkg],['Domain',c.dom],['First payment amount',c.first],['Recurring amount',c.rec],['Billing cycle',c.cyc],['Next due date',c.due]].map(row).join('')+'<div class="cph">Login Details</div>'+row(['Username',c.user])+'<div class="pr"><span>Password</span><b><span data-pwv="'+esc(o.ref)+'">\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022</span> <button class="btn ghost sm" data-pw="'+esc(o.ref)+'">Show</button></b></div><div class="pr"><span>Control Panel URL</span><b>'+u+'</b></div>'+(c.alt?'<p class="hint">'+esc(c.alt)+'</p>':'')+'<div class="acts"><button class="btn sm" data-cpy="'+esc(o.ref)+'">Copy all details</button></div><p class="hint" style="margin:8px 0 0">Sent '+esc(c.sent)+'. Keep these details private.</p></div>'}
+function cpForm(o){var c=o.cp||{},t=o.term;
+function F(id,l,v,ph){return '<div class="f"><label for="'+id+'">'+l+'</label><input id="'+id+'" value="'+esc(v||'')+'"'+(ph?' placeholder="'+ph+'"':'')+' autocomplete="off"></div>'}
+var m=t.indexOf('3 months')>-1?3:t.indexOf('6 months')>-1?6:t.indexOf('2 years')>-1?24:12;
+var cy={3:'Quarterly',6:'Semi-Annually',12:'Annually',24:'Biennially'}[m],d=new Date();d.setMonth(d.getMonth()+m);
+return '<div class="cpbox"><h4>Send cPanel details to customer</h4>'+F('cp-pkg','Hosting package',c.pkg||o.plan)+F('cp-dom','Domain',c.dom||o.domain)+F('cp-first','First payment amount',c.first||money(o.total))+F('cp-rec','Recurring amount',c.rec||money(o.host||o.total))+F('cp-cyc','Billing cycle',c.cyc||cy)+F('cp-due','Next due date',c.due||fd(d))+F('cp-user','Username',c.user,'cPanel username')+F('cp-pass','Password',c.pass,'cPanel password')+F('cp-url','Control panel URL',c.url,'http://192.0.2.1:2082/')+F('cp-alt','Extra note (optional)',c.alt,'e.g. Once your domain has propagated, you may also use http://www.yourdomain.com:2082/')+'<p class="err" id="cp-err"></p><div class="acts"><button class="btn" data-a="cps" data-r="'+esc(o.ref)+'">Send to customer</button><button class="btn ghost" data-a="cpx" data-r="'+esc(o.ref)+'">Cancel</button></div></div>'}
 function adCard(o){
 var k=o.status==='Payment confirmed'?3:o.status==='Awaiting validation'?2:1,r=esc(o.ref);
-return '<div class="ocard"><div class="ohead"><div><b>'+esc(o.plan)+'</b> · '+esc(o.term)+'<br><span class="hint">Customer: '+esc(o.name)+' ('+esc(o.email)+')<br>Domain: '+esc(o.domain)+'<br>Ref '+r+' · '+esc(o.date)+'</span></div><div style="text-align:right"><b>'+money(o.total)+'</b><br><span class="st'+(k===3?' ok':'')+'">'+esc(o.status)+'</span></div></div><div class="track"><span class="on">Order placed</span><span class="'+(k>=2?'on':'')+'">Proof submitted</span><span class="'+(k>=3?'on':'')+'">Payment confirmed</span></div><p class="hint" style="margin:10px 0 0">'+(o.file?'Proof of payment: '+esc(o.file):'No proof of payment uploaded yet.')+'</p><div class="acts">'+(k<3?'<button class="btn" data-a="ok" data-r="'+r+'">Confirm payment</button>':'<button class="btn ghost" data-a="wait" data-r="'+r+'">Revert status</button>')+'<button class="btn ghost" data-a="del" data-r="'+r+'">'+(arm===o.ref?'Click again to delete':'Delete')+'</button></div></div>'}
+return '<div class="ocard"><div class="ohead"><div><b>'+esc(o.plan)+'</b> \u00b7 '+esc(o.term)+'<br><span class="hint">Customer: '+esc(o.name)+' ('+esc(o.email)+')<br>Domain: '+esc(o.domain)+'<br>Ref '+r+' \u00b7 '+esc(o.date)+'</span></div><div style="text-align:right"><b>'+money(o.total)+'</b><br><span class="st'+(k===3?' ok':'')+'">'+esc(o.status)+'</span></div></div><div class="track"><span class="on">Order placed</span><span class="'+(k>=2?'on':'')+'">Proof submitted</span><span class="'+(k>=3?'on':'')+'">Payment confirmed</span></div><p class="hint" style="margin:10px 0 0">'+(o.file?'Proof of payment: '+esc(o.file):'No proof of payment uploaded yet.')+(o.cp?' \u00b7 cPanel details sent '+esc(o.cp.sent):'')+'</p><div class="acts">'+(k<3?'<button class="btn" data-a="ok" data-r="'+r+'">Confirm payment</button>':'<button class="btn" data-a="cp" data-r="'+r+'">'+(o.cp?'Edit cPanel details':'Send cPanel details')+'</button><button class="btn ghost" data-a="wait" data-r="'+r+'">Revert status</button>')+'<button class="btn ghost" data-a="del" data-r="'+r+'">'+(arm===o.ref?'Click again to delete':'Delete')+'</button></div>'+(cpOpen===o.ref?cpForm(o):'')+'</div>'}
 function renderAdmin(){
 var h=ld('cp_admin',null);
 $('ad-gate').hidden=adminOK;$('ad-list').hidden=!adminOK;
@@ -512,12 +528,25 @@ hp(pw,h.salt).then(function(x){if(x!==h.hash){er.textContent='Wrong passcode.';r
 }
 };
 $('ad-orders').onclick=function(e){var b=e.target.closest('button');if(!b)return;var r=b.dataset.r,a=b.dataset.a;
-if(a==='del'){if(arm===r){sv('cp_orders',ld('cp_orders',[]).filter(function(o){return o.ref!==r}));arm=''}else{arm=r}}
+if(a==='cp'){cpOpen=cpOpen===r?'':r;arm=''}
+else if(a==='cpx'){cpOpen=''}
+else if(a==='cps'){var v=function(i){return $(i).value.trim()};
+if(!v('cp-user')||!$('cp-pass').value||!v('cp-url')){$('cp-err').textContent='Username, password and control panel URL are required.';return}
+upd(r,{cp:{pkg:v('cp-pkg'),dom:v('cp-dom'),first:v('cp-first'),rec:v('cp-rec'),cyc:v('cp-cyc'),due:v('cp-due'),user:v('cp-user'),pass:$('cp-pass').value,url:v('cp-url'),alt:v('cp-alt'),sent:new Date().toLocaleString('en-GB')}});cpOpen=''}
+else if(a==='del'){if(arm===r){sv('cp_orders',ld('cp_orders',[]).filter(function(o){return o.ref!==r}));arm=''}else{arm=r}}
 else{arm='';var o=ld('cp_orders',[]).filter(function(x){return x.ref===r})[0];upd(r,{status:a==='ok'?'Payment confirmed':(o&&o.file?'Awaiting validation':'Pending payment')})}
 renderAdmin()};
 $('ad-chips').onclick=function(e){var f=e.target.dataset.f;if(f){af=f;renderAdmin()}};
 $('ad-q').oninput=renderAdmin;
 $('ad-lock').onclick=function(){adminOK=false;renderAdmin()};
+document.addEventListener('click',function(e){
+var b=e.target.closest('[data-pw],[data-cpy]');if(!b)return;
+var r=b.dataset.pw||b.dataset.cpy,o=ld('cp_orders',[]).filter(function(x){return x.ref===r})[0];if(!o||!o.cp)return;
+if(b.dataset.pw){var el=document.querySelector('[data-pwv="'+r+'"]'),sh=b.textContent==='Hide';el.textContent=sh?'\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022':o.cp.pass;b.textContent=sh?'Show':'Hide';return}
+var t=cpText(o);
+function ok(){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy all details'},1600)}
+try{navigator.clipboard.writeText(t).then(ok,function(){b.textContent='Copy not allowed'})}catch(x){b.textContent='Copy not allowed'}
+});
 var upT='';
 document.addEventListener('click',function(e){var b=e.target.closest('[data-up]');if(b){upT=b.dataset.up;$('pf2').value='';$('pf2').click()}});
 $('pf2').onchange=function(){var f=this.files[0];if(!f)return;
