@@ -107,6 +107,10 @@ nav{flex-wrap:wrap;gap:10px}.nr{flex-wrap:wrap;gap:8px}
 .cph{font-weight:700;margin:12px 0 2px;color:var(--brand)}
 .cpbox .f{margin:10px 0}
 .btn.sm{padding:6px 12px;font-size:.85rem}
+#rc-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.rc-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:680px;width:100%;max-height:100%;overflow:auto}
+.rc-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+#rc-body img{max-width:100%;border-radius:8px;display:block;margin:0 auto}
 
 footer{text-align:center;color:var(--muted);padding:50px 0 30px;font-size:.9rem}
 .tabs,.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 0}
@@ -303,6 +307,7 @@ footer{text-align:center;color:var(--muted);padding:50px 0 30px;font-size:.9rem}
 </div>
 </div>
 </div>
+<div id="rc-modal" hidden><div class="rc-box"><div class="rc-h"><b id="rc-t">Proof of payment</b><button class="btn ghost sm" id="rc-x">Close</button></div><div id="rc-body"></div><div class="acts" id="rc-acts"></div></div></div>
 <script>
 (function(){
 var root=document.documentElement,tb=document.getElementById('theme');
@@ -397,7 +402,7 @@ var cy={3:'Quarterly',6:'Semi-Annually',12:'Annually',24:'Biennially'}[m],d=new 
 return '<div class="cpbox"><h4>Send cPanel details to customer</h4>'+F('cp-pkg','Hosting package',c.pkg||o.plan)+F('cp-dom','Domain',c.dom||o.domain)+F('cp-first','First payment amount',c.first||money(o.total))+F('cp-rec','Recurring amount',c.rec||money(o.host||o.total))+F('cp-cyc','Billing cycle',c.cyc||cy)+F('cp-due','Next due date',c.due||fd(d))+F('cp-user','Username',c.user,'cPanel username')+F('cp-pass','Password',c.pass,'cPanel password')+F('cp-url','Control panel URL',c.url,'http://192.0.2.1:2082/')+F('cp-alt','Extra note (optional)',c.alt,'e.g. Once your domain has propagated, you may also use http://www.yourdomain.com:2082/')+'<p class="err" id="cp-err"></p><div class="acts"><button class="btn" data-a="cps" data-r="'+esc(o.ref)+'">Send to customer</button><button class="btn ghost" data-a="cpx" data-r="'+esc(o.ref)+'">Cancel</button></div></div>'}
 function adCard(o){
 var k=o.status==='Payment confirmed'?3:o.status==='Awaiting validation'?2:1,r=esc(o.ref);
-return '<div class="ocard"><div class="ohead"><div><b>'+esc(o.plan)+'</b> \u00b7 '+esc(o.term)+'<br><span class="hint">Customer: '+esc(o.name)+' ('+esc(o.email)+')<br>Domain: '+esc(o.domain)+'<br>Ref '+r+' \u00b7 '+esc(o.date)+'</span></div><div style="text-align:right"><b>'+money(o.total)+'</b><br><span class="st'+(k===3?' ok':'')+'">'+esc(o.status)+'</span></div></div><div class="track"><span class="on">Order placed</span><span class="'+(k>=2?'on':'')+'">Proof submitted</span><span class="'+(k>=3?'on':'')+'">Payment confirmed</span></div><p class="hint" style="margin:10px 0 0">'+(o.file?'Proof of payment: '+esc(o.file):'No proof of payment uploaded yet.')+(o.cp?' \u00b7 cPanel details sent '+esc(o.cp.sent):'')+'</p><div class="acts">'+(k<3?'<button class="btn" data-a="ok" data-r="'+r+'">Confirm payment</button>':'<button class="btn" data-a="cp" data-r="'+r+'">'+(o.cp?'Edit cPanel details':'Send cPanel details')+'</button><button class="btn ghost" data-a="wait" data-r="'+r+'">Revert status</button>')+'<button class="btn ghost" data-a="del" data-r="'+r+'">'+(arm===o.ref?'Click again to delete':'Delete')+'</button></div>'+(cpOpen===o.ref?cpForm(o):'')+'</div>'}
+return '<div class="ocard"><div class="ohead"><div><b>'+esc(o.plan)+'</b> \u00b7 '+esc(o.term)+'<br><span class="hint">Customer: '+esc(o.name)+' ('+esc(o.email)+')<br>Domain: '+esc(o.domain)+'<br>Ref '+r+' \u00b7 '+esc(o.date)+'</span></div><div style="text-align:right"><b>'+money(o.total)+'</b><br><span class="st'+(k===3?' ok':'')+'">'+esc(o.status)+'</span></div></div><div class="track"><span class="on">Order placed</span><span class="'+(k>=2?'on':'')+'">Proof submitted</span><span class="'+(k>=3?'on':'')+'">Payment confirmed</span></div><p class="hint" style="margin:10px 0 0">'+(o.file?'Proof of payment: '+esc(o.file):'No proof of payment uploaded yet.')+(o.cp?' \u00b7 cPanel details sent '+esc(o.cp.sent):'')+'</p><div class="acts">'+(k<3?'<button class="btn" data-a="ok" data-r="'+r+'">Confirm payment</button>':'<button class="btn" data-a="cp" data-r="'+r+'">'+(o.cp?'Edit cPanel details':'Send cPanel details')+'</button><button class="btn ghost" data-a="wait" data-r="'+r+'">Revert status</button>')+(o.file?'<button class="btn ghost" data-a="rc" data-r="'+r+'">View receipt</button>':'')+'<button class="btn ghost" data-a="del" data-r="'+r+'">'+(arm===o.ref?'Click again to delete':'Delete')+'</button></div>'+(cpOpen===o.ref?cpForm(o):'')+'</div>'}
 function renderAdmin(){
 var h=ld('cp_admin',null);
 $('ad-gate').hidden=adminOK;$('ad-list').hidden=!adminOK;
@@ -487,8 +492,11 @@ var f=$('pf').files[0];
 if(!f){$('e4').textContent='Please choose your proof of payment first.';return}
 if(!/^image\/|^application\/pdf$/.test(f.type)){$('e4').textContent='Please upload an image or a PDF file.';return}
 if(f.size>5*1024*1024){$('e4').textContent='File is too large. The maximum size is 5 MB.';return}
-$('d-file').textContent=f.name;$('d-ref2').textContent=ref;upd(ref,{file:f.name,status:'Awaiting validation'});
+$('e4').textContent='Uploading…';
+saveProof(ref,f).then(function(){
+$('e4').textContent='';$('d-file').textContent=f.name;$('d-ref2').textContent=ref;upd(ref,{file:f.name,status:'Awaiting validation'});
 $('up').hidden=true;$('acc').hidden=false;$('ok').textContent='✅';$('h4').textContent='Payment accepted';
+}).catch(function(m){$('e4').textContent=typeof m==='string'?m:'Could not upload the file.'});
 };
 $('n3').onclick=function(){
 $('d-name').textContent=$('cn').value.trim();
@@ -528,12 +536,13 @@ hp(pw,h.salt).then(function(x){if(x!==h.hash){er.textContent='Wrong passcode.';r
 }
 };
 $('ad-orders').onclick=function(e){var b=e.target.closest('button');if(!b)return;var r=b.dataset.r,a=b.dataset.a;
-if(a==='cp'){cpOpen=cpOpen===r?'':r;arm=''}
+if(a==='rc'){openRc(r);return}
+else if(a==='cp'){cpOpen=cpOpen===r?'':r;arm=''}
 else if(a==='cpx'){cpOpen=''}
 else if(a==='cps'){var v=function(i){return $(i).value.trim()};
 if(!v('cp-user')||!$('cp-pass').value||!v('cp-url')){$('cp-err').textContent='Username, password and control panel URL are required.';return}
 upd(r,{cp:{pkg:v('cp-pkg'),dom:v('cp-dom'),first:v('cp-first'),rec:v('cp-rec'),cyc:v('cp-cyc'),due:v('cp-due'),user:v('cp-user'),pass:$('cp-pass').value,url:v('cp-url'),alt:v('cp-alt'),sent:new Date().toLocaleString('en-GB')}});cpOpen=''}
-else if(a==='del'){if(arm===r){sv('cp_orders',ld('cp_orders',[]).filter(function(o){return o.ref!==r}));arm=''}else{arm=r}}
+else if(a==='del'){if(arm===r){sv('cp_orders',ld('cp_orders',[]).filter(function(o){return o.ref!==r}));try{localStorage.removeItem('cp_rc_'+r)}catch(x){}arm=''}else{arm=r}}
 else{arm='';var o=ld('cp_orders',[]).filter(function(x){return x.ref===r})[0];upd(r,{status:a==='ok'?'Payment confirmed':(o&&o.file?'Awaiting validation':'Pending payment')})}
 renderAdmin()};
 $('ad-chips').onclick=function(e){var f=e.target.dataset.f;if(f){af=f;renderAdmin()}};
@@ -547,11 +556,43 @@ var t=cpText(o);
 function ok(){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy all details'},1600)}
 try{navigator.clipboard.writeText(t).then(ok,function(){b.textContent='Copy not allowed'})}catch(x){b.textContent='Copy not allowed'}
 });
+function saveProof(ref,f){return new Promise(function(res,rej){
+var rd=new FileReader();
+rd.onerror=function(){rej('Could not read the file.')};
+rd.onload=function(){
+var d=rd.result;
+function fin(data,type){if(!sv('cp_rc_'+ref,{name:f.name,type:type,data:data})){rej('Browser storage is full. Please upload a smaller file.');return}res()}
+if(f.type.indexOf('image/')===0){
+var im=new Image();
+im.onerror=function(){rej('Could not read that image.')};
+im.onload=function(){var sc=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas'),x;c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);fin(c.toDataURL('image/jpeg',0.72),'image/jpeg')};
+im.src=d;
+}else{
+if(f.size>1.5*1024*1024){rej('PDF is too large. Please upload a PDF under 1.5 MB, or an image.');return}
+fin(d,'application/pdf');
+}
+};
+rd.readAsDataURL(f)})}
+function openRc(r){
+var o=ld('cp_orders',[]).filter(function(x){return x.ref===r})[0];if(!o)return;
+var rc=ld('cp_rc_'+r,null),bd=$('rc-body');
+$('rc-t').textContent='Proof of payment · '+o.ref;
+bd.innerHTML='';
+var p=document.createElement('p');p.className='hint';p.textContent=o.name+' · '+o.plan+' · '+money(o.total)+' · '+o.file;bd.appendChild(p);
+if(!rc){var m=document.createElement('p');m.textContent='The receipt file is not available. It may have been uploaded before receipts were stored, or the browser data was cleared.';bd.appendChild(m)}
+else if(rc.type.indexOf('image/')===0){var im=document.createElement('img');im.src=rc.data;im.alt='Proof of payment';bd.appendChild(im)}
+else{var ob=document.createElement('object');ob.data=rc.data;ob.type='application/pdf';ob.style.cssText='width:100%;height:60vh';ob.textContent='Preview not available. Use the download button.';bd.appendChild(ob)}
+if(rc){var a=document.createElement('a');a.className='btn ghost sm';a.href=rc.data;a.download=rc.name;a.textContent='Download receipt';a.style.marginTop='10px';bd.appendChild(a)}
+$('rc-acts').innerHTML=o.status!=='Payment confirmed'?'<button class="btn" data-r="'+esc(o.ref)+'">Confirm payment</button>':'<span class="st ok">Payment confirmed</span>';
+$('rc-modal').hidden=false}
+$('rc-x').onclick=function(){$('rc-modal').hidden=true};
+$('rc-modal').onclick=function(e){if(e.target===this)this.hidden=true};
+$('rc-acts').onclick=function(e){var b=e.target.closest('button');if(!b)return;upd(b.dataset.r,{status:'Payment confirmed'});$('rc-modal').hidden=true;renderAdmin()};
 var upT='';
 document.addEventListener('click',function(e){var b=e.target.closest('[data-up]');if(b){upT=b.dataset.up;$('pf2').value='';$('pf2').click()}});
 $('pf2').onchange=function(){var f=this.files[0];if(!f)return;
 if(!/^image\/|^application\/pdf$/.test(f.type)||f.size>5*1024*1024){$('acc-msg').textContent='Please upload an image or PDF under 5 MB.';return}
-$('acc-msg').textContent='';upd(upT,{file:f.name,status:'Awaiting validation'});renderAccount()};
+$('acc-msg').textContent='Uploading…';saveProof(upT,f).then(function(){$('acc-msg').textContent='';upd(upT,{file:f.name,status:'Awaiting validation'});renderAccount()}).catch(function(m){$('acc-msg').textContent=typeof m==='string'?m:'Could not upload the file.'})};
 go();
 })();
 </script>
