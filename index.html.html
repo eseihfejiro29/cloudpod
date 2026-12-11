@@ -81,6 +81,27 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:600}
 .dom{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
 .dom b{display:block;font-size:1.25rem;color:var(--brand)}
 .dom span{color:var(--muted);font-size:.9rem}
+nav{flex-wrap:wrap;gap:10px}.nr{flex-wrap:wrap;gap:8px}
+.nr .btn{padding:9px 14px}
+.ord{border-top:1px solid var(--line);padding:14px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ord .btn{padding:6px 12px;font-size:.85rem}
+.st{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.8rem;font-weight:700;background:var(--hl);color:var(--brand);border:1px solid var(--brand)}
+.st.ok{background:#16a34a;color:#fff;border-color:#16a34a}
+.dash-h{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 18px}
+.dash-h h2{margin:0;text-align:left;font-size:1.5rem}
+.av{width:54px;height:54px;border-radius:50%;background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;flex:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:1.7rem;color:var(--brand)}
+.stat span{color:var(--muted);font-size:.88rem}
+.ocard{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.ohead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.track{display:flex;gap:6px;margin-top:14px}
+.track span{flex:1;text-align:center;font-size:.76rem;padding:7px 4px;border-radius:8px;background:var(--hl);color:var(--muted);font-weight:600}
+.track span.on{background:var(--brand);color:#fff}
+.pr{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:.92rem}
+.pr:first-child{border-top:0}
+.pr b{word-break:break-all;text-align:right}
 
 footer{text-align:center;color:var(--muted);padding:50px 0 30px;font-size:.9rem}
 .tabs,.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 0}
@@ -94,7 +115,7 @@ footer{text-align:center;color:var(--muted);padding:50px 0 30px;font-size:.9rem}
 </head>
 <body>
 <div class="wrap">
-<nav><div class="logo">Cloud<span>Pod</span></div><div class="nr"><button class="theme" id="theme" aria-label="Switch light or dark mode">🌙</button><a class="btn ghost" href="#plans">View plans</a></div></nav>
+<nav><div class="logo">Cloud<span>Pod</span></div><div class="nr"><button class="theme" id="theme" aria-label="Switch light or dark mode">🌙</button><span class="nr" id="auth"></span></div></nav>
 <div id="home">
 <section class="hero">
 <h1>Fast, reliable, dedicated web hosting for your business</h1>
@@ -163,8 +184,48 @@ footer{text-align:center;color:var(--muted);padding:50px 0 30px;font-size:.9rem}
 
 <footer id="contact">
 <p>Questions or ready to order? Contact CloudPod support to activate your plan.</p>
-<p>© 2026 CloudPod. All rights reserved.</p>
+<p>© 2026 CloudPod. All rights reserved. · <a href="#admin" style="color:inherit">Admin</a></p>
 </footer>
+</div>
+<div id="v-auth" hidden>
+<a class="back" href="#plans">← Back to plans</a>
+<div class="box" style="max-width:460px;margin:10px auto 30px">
+<h3 id="a-title">Log in</h3>
+<p class="hint" id="a-note" hidden>Please log in or create an account to continue with your order.</p>
+<div id="f-name" class="f" hidden><label for="an">Full name</label><input id="an" autocomplete="name"></div>
+<div class="f"><label for="ae">Email address</label><input id="ae" type="email" autocomplete="email"></div>
+<div id="f-phone" class="f" hidden><label for="ap">Phone number</label><input id="ap" type="tel" autocomplete="tel"></div>
+<div class="f"><label for="aw">Password</label><input id="aw" type="password" autocomplete="current-password"></div>
+<p class="err" id="a-err"></p>
+<div class="acts"><button class="btn" id="a-go">Log in</button></div>
+<p class="hint" style="margin-top:14px"><span id="a-alt">New to CloudPod?</span> <a id="a-link" href="#signup">Create an account</a></p>
+</div></div>
+<div id="v-account" hidden>
+<a class="back" href="#plans">← Back to plans</a>
+<div class="dash-h"><div class="av" id="av"></div><div><h2 id="acc-hi"></h2><span class="hint" id="acc-info"></span></div><a class="btn" href="#plans" style="margin-left:auto">+ New order</a></div>
+<div class="stats" id="stats"></div>
+<p class="err" id="acc-msg"></p>
+<div class="co">
+<div class="box"><h3>My orders</h3><div id="orders"></div></div>
+<aside class="box"><h3>Profile</h3><div id="prof"></div></aside>
+</div>
+<input type="file" id="pf2" accept="image/*,.pdf" hidden>
+</div>
+<div id="v-admin" hidden>
+<a class="back" href="#plans">← Back to plans</a>
+<div class="box" id="ad-gate" style="max-width:460px;margin:10px auto 30px"><h3 id="ad-title"></h3>
+<p class="hint">Admin area. Orders shown here are the ones saved in this browser only.</p>
+<div class="f"><input id="ap2" type="password" placeholder="Admin passcode" aria-label="Admin passcode"></div>
+<p class="err" id="ad-err"></p>
+<div class="acts"><button class="btn" id="ad-go">Continue</button></div></div>
+<div id="ad-list" hidden>
+<div class="dash-h"><div class="av">AD</div><div><h2>Admin dashboard</h2><span class="hint">Review orders and validate customer payments.</span></div><button class="btn ghost" id="ad-lock" style="margin-left:auto">Lock</button></div>
+<div class="stats" id="ad-stats"></div>
+<div class="chips" id="ad-chips" style="justify-content:flex-start;margin:0 0 12px"></div>
+<div class="dsearch" style="max-width:none;margin:0 0 16px"><input id="ad-q" placeholder="Search by name, email, domain, plan or reference" aria-label="Search orders"></div>
+<div class="box"><h3>Orders</h3><div id="ad-orders"></div></div>
+<div class="box" style="margin-top:20px"><h3>Customers</h3><div id="ad-cust"></div></div>
+</div>
 </div>
 <div id="checkout" hidden>
 <a class="back" href="#plans">← Back to plans</a>
@@ -285,11 +346,79 @@ render();
 (function(){
 function $(i){return document.getElementById(i)}
 var home=$('home'),co=$('checkout'),plan=null,ref='',dom='',fee=0;function money(n){return '₦'+n.toLocaleString('en-US')}
+var pend=0,mode='login',adminOK=false,V=['v-auth','v-account','v-admin'];
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function hex(b){return [].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+function rs(){var a=new Uint8Array(16);crypto.getRandomValues(a);return hex(a)}
+function hp(pw,salt){var en=new TextEncoder();return crypto.subtle.importKey('raw',en.encode(pw),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:en.encode(salt),iterations:100000,hash:'SHA-256'},k,256)}).then(hex)}
+function user(){var e=ld('cp_session',null);if(!e)return null;return ld('cp_users',[]).filter(function(u){return u.email===e})[0]||null}
+function renderAuth(){var u=user();$('auth').innerHTML=u?'<a class="btn ghost" href="#account">\ud83d\udc64 '+esc(u.name.split(' ')[0])+'</a><button class="btn ghost" id="lo">Log out</button>':'<a class="btn ghost" href="#login">Log in</a><a class="btn" href="#signup">Sign up</a>'}
+function saveOrder(){var u=user();if(!u)return;var os=ld('cp_orders',[]);os.push({ref:ref,email:u.email,name:u.name,plan:plan.name,term:plan.term.replace('Billed ',''),domain:dom,total:plan.num+fee,status:'Pending payment',file:'',date:new Date().toLocaleString('en-GB')});sv('cp_orders',os)}
+function upd(r,p){var os=ld('cp_orders',[]);os.forEach(function(o){if(o.ref===r){for(var k in p)o[k]=p[k]}});sv('cp_orders',os)}
+function listOrders(c,adm){
+var os=ld('cp_orders',[]),u=user();
+if(!adm)os=os.filter(function(o){return u&&o.email===u.email});
+os=os.slice().reverse();
+c.innerHTML=os.length?os.map(function(o){var r=esc(o.ref);
+return '<div class="ord"><div><b>'+esc(o.plan)+'</b> \u00b7 '+esc(o.term)+'<br><span class="hint">'+esc(o.domain)+' \u00b7 Ref '+r+(adm?' \u00b7 '+esc(o.name)+' ('+esc(o.email)+')':'')+(o.file?' \u00b7 Proof: '+esc(o.file):'')+'<br>'+esc(o.date)+'</span></div><div style="text-align:right"><b>'+money(o.total)+'</b><br><span class="st'+(o.status==='Payment confirmed'?' ok':'')+'">'+esc(o.status)+'</span>'+(adm?'<div class="acts" style="justify-content:flex-end"><button class="btn" data-a="ok" data-r="'+r+'">Confirm</button><button class="btn ghost" data-a="wait" data-r="'+r+'">Reset</button><button class="btn ghost" data-a="del" data-r="'+r+'">Delete</button></div>':'')+'</div></div>'}).join(''):'<p class="hint">No orders yet.</p>';
+}
+function renderAccount(){
+var u=user();if(!u)return;
+var os=ld('cp_orders',[]).filter(function(o){return o.email===u.email}).reverse();
+function cnt(t){return os.filter(function(o){return o.status===t}).length}
+var tot=os.reduce(function(a,o){return a+o.total},0);
+$('av').textContent=u.name.split(' ').map(function(w){return w[0]}).slice(0,2).join('').toUpperCase();
+$('acc-hi').textContent='Welcome back, '+u.name.split(' ')[0];
+$('acc-info').textContent='Manage your hosting orders and account details.';
+$('stats').innerHTML=[['Total orders',os.length],['Awaiting payment',cnt('Pending payment')],['Awaiting validation',cnt('Awaiting validation')],['Confirmed',cnt('Payment confirmed')]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join('');
+$('prof').innerHTML=[['Name',u.name],['Email',u.email],['Phone',u.phone],['Member since',u.joined||'']].filter(function(r){return r[1]}).map(function(r){return '<div class="pr"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>'}).join('')+'<div class="pr"><span>Total ordered</span><b>'+money(tot)+'</b></div>';
+$('orders').innerHTML=os.length?os.map(function(o){
+var k=o.status==='Payment confirmed'?3:o.status==='Awaiting validation'?2:1;
+return '<div class="ocard"><div class="ohead"><div><b>'+esc(o.plan)+'</b> \u00b7 '+esc(o.term)+'<br><span class="hint">Domain: '+esc(o.domain)+'<br>Ref '+esc(o.ref)+' \u00b7 '+esc(o.date)+'</span></div><div style="text-align:right"><b>'+money(o.total)+'</b><br><span class="st'+(k===3?' ok':'')+'">'+esc(o.status)+'</span></div></div><div class="track"><span class="on">Order placed</span><span class="'+(k>=2?'on':'')+'">Proof submitted</span><span class="'+(k>=3?'on':'')+'">Payment confirmed</span></div>'+(k===1?'<div class="acts"><button class="btn" data-up="'+esc(o.ref)+'">Upload proof of payment</button></div>':'')+(o.file?'<p class="hint" style="margin:10px 0 0">Proof: '+esc(o.file)+'</p>':'')+(k===2?'<p class="hint" style="margin:6px 0 0">Kindly hold on for admin to validate your payment.</p>':'')+'</div>'}).join(''):'<div style="text-align:center;padding:30px 0"><p class="hint">You have no orders yet.</p><a class="btn" href="#plans">Browse hosting plans</a></div>';
+}
+var af='all',arm='';
+function adCard(o){
+var k=o.status==='Payment confirmed'?3:o.status==='Awaiting validation'?2:1,r=esc(o.ref);
+return '<div class="ocard"><div class="ohead"><div><b>'+esc(o.plan)+'</b> · '+esc(o.term)+'<br><span class="hint">Customer: '+esc(o.name)+' ('+esc(o.email)+')<br>Domain: '+esc(o.domain)+'<br>Ref '+r+' · '+esc(o.date)+'</span></div><div style="text-align:right"><b>'+money(o.total)+'</b><br><span class="st'+(k===3?' ok':'')+'">'+esc(o.status)+'</span></div></div><div class="track"><span class="on">Order placed</span><span class="'+(k>=2?'on':'')+'">Proof submitted</span><span class="'+(k>=3?'on':'')+'">Payment confirmed</span></div><p class="hint" style="margin:10px 0 0">'+(o.file?'Proof of payment: '+esc(o.file):'No proof of payment uploaded yet.')+'</p><div class="acts">'+(k<3?'<button class="btn" data-a="ok" data-r="'+r+'">Confirm payment</button>':'<button class="btn ghost" data-a="wait" data-r="'+r+'">Revert status</button>')+'<button class="btn ghost" data-a="del" data-r="'+r+'">'+(arm===o.ref?'Click again to delete':'Delete')+'</button></div></div>'}
+function renderAdmin(){
+var h=ld('cp_admin',null);
+$('ad-gate').hidden=adminOK;$('ad-list').hidden=!adminOK;
+$('ad-title').textContent=h?'Enter admin passcode':'Set an admin passcode';
+$('ad-go').textContent=h?'Unlock':'Save passcode';
+if(!adminOK)return;
+var all=ld('cp_orders',[]).slice().reverse(),us=ld('cp_users',[]);
+function cnt(t){return all.filter(function(o){return o.status===t}).length}
+var rev=all.filter(function(o){return o.status==='Payment confirmed'}).reduce(function(a,o){return a+o.total},0);
+$('ad-stats').innerHTML=[['Total orders',all.length],['Awaiting payment',cnt('Pending payment')],['To validate',cnt('Awaiting validation')],['Confirmed',cnt('Payment confirmed')],['Confirmed revenue',money(rev)],['Customers',us.length]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join('');
+$('ad-chips').innerHTML=[['all','All orders'],['Pending payment','Awaiting payment'],['Awaiting validation','To validate'],['Payment confirmed','Confirmed']].map(function(c){return '<button class="chip'+(af===c[0]?' on':'')+'" data-f="'+c[0]+'">'+c[1]+'</button>'}).join('');
+var q=$('ad-q').value.trim().toLowerCase();
+var os=all.filter(function(o){return (af==='all'||o.status===af)&&(!q||[o.name,o.email,o.domain,o.ref,o.plan].join(' ').toLowerCase().indexOf(q)>-1)});
+$('ad-orders').innerHTML=os.length?os.map(adCard).join(''):'<p class="hint">No orders match.</p>';
+$('ad-cust').innerHTML=us.length?us.map(function(u){var c=all.filter(function(o){return o.email===u.email}).length;return '<div class="pr"><span><b>'+esc(u.name)+'</b><br><span class="hint">'+esc(u.email)+' · '+esc(u.phone)+'</span></span><b>'+c+(c===1?' order':' orders')+'</b></div>'}).join(''):'<p class="hint">No customers have signed up yet.</p>';
+}
+function setMode(m){mode=m;var g=m==='signup';$('a-title').textContent=g?'Create your account':'Log in';$('f-name').hidden=!g;$('f-phone').hidden=!g;$('a-go').textContent=g?'Sign up':'Log in';$('a-alt').textContent=g?'Already have an account?':'New to CloudPod?';$('a-link').textContent=g?'Log in':'Create an account';$('a-link').setAttribute('href',g?'#login':'#signup');$('aw').setAttribute('autocomplete',g?'new-password':'current-password');$('a-err').textContent='';$('a-note').hidden=!(pend&&plan)}
 function go(){
-var on=location.hash==='#checkout'&&!!plan;
-if(location.hash==='#checkout'&&!plan){location.hash='plans'}
-home.hidden=on;co.hidden=!on;
-if(on)window.scrollTo(0,0);
+var h=location.hash.slice(1);
+if(h==='checkout'&&!plan){location.hash='plans';return}
+if(h==='checkout'&&!user()){pend=1;location.hash='login';return}
+if(h==='account'&&!user()){location.hash='login';return}
+if((h==='login'||h==='signup')&&user()){location.hash='account';return}
+if(h!=='login'&&h!=='signup')pend=0;
+if(h!=='admin')adminOK=false;
+var pg=({login:'v-auth',signup:'v-auth',account:'v-account',admin:'v-admin'})[h];
+if(typeof pg!=='string')pg=null;
+home.hidden=!!(pg||h==='checkout');
+co.hidden=h!=='checkout';
+V.forEach(function(v){$(v).hidden=v!==pg});
+renderAuth();
+if(h==='login'||h==='signup')setMode(h);
+if(h==='account')renderAccount();
+if(h==='admin')renderAdmin();
+if(h==='checkout'){var u=user();if(u){if(!$('cn').value)$('cn').value=u.name;if(!$('ce').value)$('ce').value=u.email;if(!$('cp').value)$('cp').value=u.phone}}
+if(pg||h==='checkout')window.scrollTo(0,0);
+else if(h){var t=document.getElementById(h);if(t)t.scrollIntoView()}
 }
 window.addEventListener('hashchange',go);
 var dg=$('dgrid'),dq=$('dq'),dn=$('dnone'),dopts=[].slice.call(document.querySelectorAll('#de option')).map(function(o){return {t:o.value,p:+o.dataset.p}});
@@ -311,7 +440,7 @@ dom='';ref='';fee=0;
 $('e1').textContent='';$('e2').textContent='';
 $('s-plan').textContent=plan.name;$('s-cat').textContent=plan.cat;$('s-term').textContent=plan.term;$('s-total').textContent=money(plan.num);$('s-fee').textContent='₦0';$('s-host').textContent=money(plan.num);$('s-dom').textContent='Not added yet';
 pv();show(1);
-if(location.hash==='#checkout')go();else location.hash='checkout';
+if(!user()){pend=1;location.hash='login'}else if(location.hash==='#checkout')go();else location.hash='checkout';
 });
 document.querySelectorAll('input[name=dt]').forEach(function(r){r.onchange=function(){var n=r.value==='new'&&r.checked;$('d-new').hidden=!n;$('d-own').hidden=n;pv()}});
 function pv(){var t=document.querySelector('input[name=dt]:checked').value,f=t==='new'?+$('de').selectedOptions[0].dataset.p:0;$('s-fee').textContent=money(f);$('s-total').textContent=money(plan.num+f);$('calc').textContent='Hosting '+money(plan.num)+' + Domain '+money(f)+' = Total '+money(plan.num+f)}
@@ -342,16 +471,58 @@ var f=$('pf').files[0];
 if(!f){$('e4').textContent='Please choose your proof of payment first.';return}
 if(!/^image\/|^application\/pdf$/.test(f.type)){$('e4').textContent='Please upload an image or a PDF file.';return}
 if(f.size>5*1024*1024){$('e4').textContent='File is too large. The maximum size is 5 MB.';return}
-$('d-file').textContent=f.name;$('d-ref2').textContent=ref;
+$('d-file').textContent=f.name;$('d-ref2').textContent=ref;upd(ref,{file:f.name,status:'Awaiting validation'});
 $('up').hidden=true;$('acc').hidden=false;$('ok').textContent='✅';$('h4').textContent='Payment accepted';
 };
 $('n3').onclick=function(){
 $('d-name').textContent=$('cn').value.trim();
 $('d-plan').textContent=plan.name+' ('+plan.term.replace('Billed ','')+')';
 $('d-dom').textContent=dom;$('d-ref').textContent=ref;
-$('up').hidden=false;$('acc').hidden=true;$('pf').value='';$('e4').textContent='';$('ok').textContent='📦';$('h4').textContent='Order received';
+saveOrder();$('up').hidden=false;$('acc').hidden=true;$('pf').value='';$('e4').textContent='';$('ok').textContent='📦';$('h4').textContent='Order received';
 show(4);$('stepper').hidden=true;
 };
+document.addEventListener('click',function(e){if(e.target.id==='lo'){sv('cp_session',null);location.hash='plans';go()}});
+function fin(){$('aw').value='';renderAuth();if(pend&&plan){pend=0;location.hash='checkout'}else{location.hash='account'}}
+$('a-go').onclick=function(){
+var em=$('ae').value.trim().toLowerCase(),pw=$('aw').value,er=$('a-err'),us=ld('cp_users',[]);
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){er.textContent='Enter a valid email address.';return}
+if(!(window.crypto&&crypto.subtle)){er.textContent='Secure login needs HTTPS. Please open the site over https.';return}
+if(mode==='signup'){
+var n=$('an').value.trim(),p=$('ap').value.trim();
+if(n.length<2){er.textContent='Please enter your full name.';return}
+if(!/^[+\d][\d\s-]{6,}$/.test(p)){er.textContent='Please enter a valid phone number.';return}
+if(pw.length<6){er.textContent='Password must be at least 6 characters.';return}
+if(us.some(function(u){return u.email===em})){er.textContent='An account with this email already exists. Please log in.';return}
+var sl=rs();
+hp(pw,sl).then(function(h){us.push({name:n,email:em,phone:p,salt:sl,hash:h,joined:new Date().toLocaleDateString('en-GB')});if(!sv('cp_users',us)){er.textContent='Could not save your account. Please allow browser storage.';return}sv('cp_session',em);fin()}).catch(function(){er.textContent='Something went wrong. Please try again.'});
+}else{
+var u=us.filter(function(x){return x.email===em})[0];
+if(!u){er.textContent='No account found with this email. Please sign up.';return}
+hp(pw,u.salt).then(function(h){if(h!==u.hash){er.textContent='Incorrect password.';return}sv('cp_session',em);fin()}).catch(function(){er.textContent='Something went wrong. Please try again.'});
+}
+};
+$('ad-go').onclick=function(){
+var pw=$('ap2').value,h=ld('cp_admin',null),er=$('ad-err');
+if(!(window.crypto&&crypto.subtle)){er.textContent='Please open the site over https.';return}
+if(!h){
+if(pw.length<6){er.textContent='Use at least 6 characters.';return}
+var sl=rs();hp(pw,sl).then(function(x){sv('cp_admin',{salt:sl,hash:x});adminOK=true;$('ap2').value='';er.textContent='';renderAdmin()});
+}else{
+hp(pw,h.salt).then(function(x){if(x!==h.hash){er.textContent='Wrong passcode.';return}adminOK=true;$('ap2').value='';er.textContent='';renderAdmin()});
+}
+};
+$('ad-orders').onclick=function(e){var b=e.target.closest('button');if(!b)return;var r=b.dataset.r,a=b.dataset.a;
+if(a==='del'){if(arm===r){sv('cp_orders',ld('cp_orders',[]).filter(function(o){return o.ref!==r}));arm=''}else{arm=r}}
+else{arm='';var o=ld('cp_orders',[]).filter(function(x){return x.ref===r})[0];upd(r,{status:a==='ok'?'Payment confirmed':(o&&o.file?'Awaiting validation':'Pending payment')})}
+renderAdmin()};
+$('ad-chips').onclick=function(e){var f=e.target.dataset.f;if(f){af=f;renderAdmin()}};
+$('ad-q').oninput=renderAdmin;
+$('ad-lock').onclick=function(){adminOK=false;renderAdmin()};
+var upT='';
+document.addEventListener('click',function(e){var b=e.target.closest('[data-up]');if(b){upT=b.dataset.up;$('pf2').value='';$('pf2').click()}});
+$('pf2').onchange=function(){var f=this.files[0];if(!f)return;
+if(!/^image\/|^application\/pdf$/.test(f.type)||f.size>5*1024*1024){$('acc-msg').textContent='Please upload an image or PDF under 5 MB.';return}
+$('acc-msg').textContent='';upd(upT,{file:f.name,status:'Awaiting validation'});renderAccount()};
 go();
 })();
 </script>
